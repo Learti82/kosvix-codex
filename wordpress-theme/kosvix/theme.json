@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": { "contentSize": "760px", "wideSize": "1240px" },
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        { "slug": "ink", "color": "#07152f", "name": "KOSVIX Ink" },
+        { "slug": "blue", "color": "#0858ff", "name": "KOSVIX Blue" },
+        { "slug": "cyan", "color": "#00d8eb", "name": "KOSVIX Cyan" },
+        { "slug": "paper", "color": "#f5f7fb", "name": "KOSVIX Paper" },
+        { "slug": "white", "color": "#ffffff", "name": "White" }
+      ]
+    },
+    "typography": {
+      "fluid": true,
+      "fontFamilies": [
+        { "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif", "name": "Inter/System", "slug": "sans" },
+        { "fontFamily": "Georgia, 'Times New Roman', serif", "name": "Editorial Serif", "slug": "serif" }
+      ]
+    },
+    "spacing": { "units": ["px", "rem", "%", "vw"] }
+  },
+  "styles": {
+    "color": { "background": "#f5f7fb", "text": "#07152f" },
+    "typography": { "fontFamily": "var(--wp--preset--font-family--sans)", "lineHeight": "1.65" },
+    "elements": { "link": { "color": { "text": "#0858ff" } } }
+  }
+}

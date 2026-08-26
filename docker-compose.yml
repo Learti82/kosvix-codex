@@ -1,0 +1,64 @@
+services:
+  database:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: kosvix
+      MARIADB_USER: kosvix
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-change-this-local-password}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-change-this-root-password}
+    volumes:
+      - wordpress_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    image: wordpress:6.8-php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_NAME: kosvix
+      WORDPRESS_DB_USER: kosvix
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-change-this-local-password}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-0}
+    volumes:
+      - wordpress_files:/var/www/html
+      - ./wordpress-theme/kosvix:/var/www/html/wp-content/themes/kosvix:ro
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["automation"]
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+
+  newsroom:
+    build: ./newsroom
+    profiles: ["automation"]
+    restart: unless-stopped
+    depends_on: [ollama, wordpress]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      WORDPRESS_URL: http://wordpress
+      WORDPRESS_USER: ${WORDPRESS_USER:-}
+      WORDPRESS_APP_PASSWORD: ${WORDPRESS_APP_PASSWORD:-}
+      AUTO_PUBLISH: ${AUTO_PUBLISH:-false}
+      MIN_AUTO_PUBLISH_CONFIDENCE: ${MIN_AUTO_PUBLISH_CONFIDENCE:-88}
+      DATABASE_PATH: /app/data/kosvix.db
+    volumes:
+      - newsroom_data:/app/data
+
+volumes:
+  wordpress_db:
+  wordpress_files:
+  ollama_models:
+  newsroom_data:
